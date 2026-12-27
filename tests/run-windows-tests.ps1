@@ -22,7 +22,7 @@ if($LASTEXITCODE) { throw 'Concurrent worker log tests failed' }
 & $ps -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'watcher-regression.ps1') -SourcePath $source -Variant fixed -OutputPath (Join-Path $ResultDirectory 'regression.json') -ProbePath $probe
 if($LASTEXITCODE) { throw 'Watcher regression tests failed' }
 $argvTests=@()
-foreach($argument in @('chrome','chrome,msedge',' chrome, , msedge ')) {
+foreach($argument in @('chrome','chrome,msedge',' chrome, , msedge ','chrome,msedge,brave')) {
     $actual=& $ps -NoProfile -ExecutionPolicy Bypass -File $probe -BrowserProcess $argument | ConvertFrom-Json
     $expected=@($argument.Split(',') | ForEach-Object {$_.Trim()} | Where-Object {$_})
     $pass=(@($actual.browsers) -join '|') -eq ($expected -join '|')
@@ -52,6 +52,10 @@ if($IncludeBrowsers) {
         @{browser='Chrome';executable=(Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe')},
         @{browser='Edge';executable=(Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe')}
     )
+    # Brave is optional: it installs per user or per machine, and may be absent.
+    $brave=@($env:LOCALAPPDATA,$env:ProgramFiles) | ForEach-Object {Join-Path $_ 'BraveSoftware\Brave-Browser\Application\brave.exe'} |
+        Where-Object {Test-Path -LiteralPath $_} | Select-Object -First 1
+    if($brave) { $browsers += @{browser='Brave';executable=$brave} } else { Write-Output 'Brave not installed; its browser tests were skipped' }
     foreach($browser in $browsers) {
         if(-not (Test-Path -LiteralPath $browser.executable)) { throw "Browser executable not found: $($browser.executable)" }
         foreach($language in @('en-US','zh-CN')) {

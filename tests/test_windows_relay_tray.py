@@ -31,6 +31,7 @@ class RelayTrayTests(unittest.TestCase):
         self.manager = Mock()
         self.edge_manager = Mock()
         self.manager.status_text.return_value = 'Chrome relay: off'
+        self.edge_manager.status_text.return_value = 'Relay: off'
         factory = patch.object(self.module, 'RelayManager', side_effect=[self.manager, self.edge_manager])
         factory.start()
         self.addCleanup(factory.stop)
@@ -48,6 +49,17 @@ class RelayTrayTests(unittest.TestCase):
         self.assertTrue(checkbox.checked)
         self.assertTrue(json.loads(self.module.CONFIG_PATH.read_text())['relay_hold'])
         self.manager.sync.assert_called_with(True, self.app.cfg['relay_profile'], 9333)
+
+    def test_brave_is_opt_in_and_toggle_restarts_the_engine(self):
+        self.assertFalse(self.app.cfg['include_brave'])
+        options = next(item for item in self.app.build_menu().items if item.text == 'Options').submenu
+        checkbox = next(item for item in options.items if item.text == 'Include Brave')
+        self.assertFalse(checkbox.checked)
+        with patch.object(self.app, 'restart_engine') as restart:
+            checkbox(None)
+        restart.assert_called_once()
+        self.assertTrue(checkbox.checked)
+        self.assertTrue(json.loads(self.module.CONFIG_PATH.read_text())['include_brave'])
 
     def test_effective_gate_covers_off_observe_pause_and_quit(self):
         self.app.cfg['relay_hold'] = True
