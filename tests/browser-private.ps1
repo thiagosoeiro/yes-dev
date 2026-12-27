@@ -47,7 +47,7 @@ try {
             Set-Variable -Name $parameter.Name.VariablePath.UserPath -Value $parameter.DefaultValue.SafeGetValue()
         }
     }
-    $BrowserProcess=@('chrome,msedge')
+    $BrowserProcess=@('chrome,msedge,brave')
     $normalizer=$ast.EndBlock.Statements | Where-Object {$_ -is [System.Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -eq '$BrowserProcess'} | Select-Object -First 1
     . ([scriptblock]::Create($normalizer.Extent.Text))
     $profile=Join-Path $ResultDirectory 'profile'

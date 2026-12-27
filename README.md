@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Approve Chrome and Edge remote-debugging prompts from your tray or menu bar.
+  Approve Chrome, Edge, and Brave remote-debugging prompts from your tray or menu bar.
 </p>
 
 Yes, Dev answers matching **Allow remote debugging?** prompts so local automation
@@ -68,6 +68,7 @@ The Windows tray exposes approval settings directly. On macOS, they are in
 | **Pause on burst** | Set a rate limit and choose whether to ask or pause silently. |
 | **Observe only** | Log matching dialogs without approving them. |
 | **Include Microsoft Edge** | Include Edge consent dialogs. |
+| **Include Brave** | Include Brave consent dialogs (Windows only). |
 | **Open startup/exit records** | Windows lifecycle diagnostics. |
 
 ### Share one connection per browser on Windows
@@ -86,7 +87,8 @@ Browsers stay open. Windows focus restoration is not included.
 
 ### Approval defaults
 
-Defaults on both platforms: approval on, Observe only off, Edge off, 250 ms
+Defaults on both platforms: approval on, Observe only off, Edge off (and Brave
+off on Windows), 250 ms
 checks, floating puffs, no disarm timer, and a 60-approvals-per-minute burst limit.
 Existing installations retain their saved settings.
 

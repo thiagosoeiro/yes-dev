@@ -72,6 +72,7 @@ DEFAULTS = {
     "observe_only": False,
     "poll_ms": 250,
     "include_edge": False,
+    "include_brave": False,
     # How routine approvals are announced: "puffs", "toast" or "none".
     # Warnings (burst guard, auto-disarm) always use a toast - they carry text.
     "notify_style": "puffs",
@@ -267,7 +268,9 @@ class YesDev:
     def start_engine(self) -> None:
         if self.engine_running():
             return
-        browsers = "chrome,msedge" if self.cfg["include_edge"] else "chrome"
+        browsers = ",".join(["chrome"]
+                            + (["msedge"] if self.cfg["include_edge"] else [])
+                            + (["brave"] if self.cfg["include_brave"] else []))
         args = [
             sys.executable, str(SUPERVISOR),
             "-IntervalMs", str(self.cfg["poll_ms"]),
@@ -683,6 +686,9 @@ class YesDev:
                 I("Include Microsoft Edge",
                   lambda _: self.toggle("include_edge", restart=True)(),
                   checked=lambda _: self.cfg["include_edge"]),
+                I("Include Brave",
+                  lambda _: self.toggle("include_brave", restart=True)(),
+                  checked=lambda _: self.cfg["include_brave"]),
             )),
             M.SEPARATOR,
             I("Open log", self.open_path(LOG_PATH)),

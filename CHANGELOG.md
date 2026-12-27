@@ -5,6 +5,12 @@ measured - the numbers are from this repo's own runs, not estimates.
 
 ## Unreleased
 
+### Windows: approve Brave prompts
+
+**Options > Include Brave** (off by default) approves Brave's consent dialog.
+Brave 159 shows the same window title and buttons as Chrome, so only the
+accepted process list changed. There is no Brave connection relay.
+
 ## 1.6.2 - 2026-10-29
 
 The concurrent relay now drains buffered startup events without treating a

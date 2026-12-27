@@ -11,7 +11,9 @@
 3. Check the disarm timer. With **Until I turn it off**, inactivity should not
    close the app. A burst question left unanswered stops approval until enabled
    again. **Stop silently** pauses and resumes after about a minute.
-4. For Edge, enable **Include Microsoft Edge**. On macOS, also check the
+4. For Edge, enable **Include Microsoft Edge**. For Brave on Windows, enable
+   **Include Brave**. A browser started with `--remote-debugging-port` and its
+   own `--user-data-dir` shows no prompt, so it needs neither. On macOS, also check the
    Accessibility permission for the interpreter that is actually running.
 5. Read recent logs. Check their timestamps; a successful approval from yesterday
    does not describe the current process.

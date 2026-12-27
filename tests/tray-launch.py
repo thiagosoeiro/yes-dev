@@ -28,19 +28,22 @@ env = {
 }
 exec(compile(ast.Module(body=[method], type_ignores=[]), '<tray-start-engine>', 'exec'), env)
 results = []
-for edge, observe in [(False, False), (True, False), (True, True)]:
+for edge, brave, observe, browsers in [
+        (False, False, False, 'chrome'), (True, False, False, 'chrome,msedge'),
+        (True, False, True, 'chrome,msedge'), (False, True, False, 'chrome,brave'),
+        (True, True, False, 'chrome,msedge,brave')]:
     instance = SimpleNamespace(engine_running=lambda: False,
-        cfg={'include_edge': edge, 'poll_ms': 250, 'observe_only': observe, 'arm_minutes': 0})
+        cfg={'include_edge': edge, 'include_brave': brave, 'poll_ms': 250, 'observe_only': observe, 'arm_minutes': 0})
     env['start_engine'](instance)
     args = calls[-1]['args']
     passed = (
         args[:2] == [sys.executable, str(root / 'watcher_supervisor.py')]
-        and args[args.index('-BrowserProcess') + 1] == ('chrome,msedge' if edge else 'chrome')
+        and args[args.index('-BrowserProcess') + 1] == browsers
         and ('-Observe' in args) == observe
         and args[args.index('-ParentPid') + 1] == '12345'
         and calls[-1]['creationflags'] == subprocess.CREATE_NO_WINDOW
     )
-    results.append({'name': f'include_edge={edge}, observe={observe}', 'passed': passed})
+    results.append({'name': f'include_edge={edge}, include_brave={brave}, observe={observe}', 'passed': passed})
 before = len(calls)
 env['start_engine'](SimpleNamespace(engine_running=lambda: True))
 results.append({'name': 'already running prevents launch', 'passed': len(calls) == before})
